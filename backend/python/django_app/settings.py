@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import mongoengine
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -40,6 +41,11 @@ INSTALLED_APPS = [
     "rest_framework",
     "inventory",
 ]
+
+# Use the full URI string to connect, including the credentials and database name
+mongoengine.connect(
+    host="mongodb://root:example@localhost:27019/inventory_db?authSource=admin"
+)
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

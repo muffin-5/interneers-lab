@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 
 class ProductSerializer(serializers.Serializer):
-    id = serializers.IntegerField(read_only=True)
+    id = serializers.CharField(read_only=True)
     name = serializers.CharField(max_length=200)
     description = serializers.CharField(max_length=500)
     category = serializers.CharField(max_length=100)
