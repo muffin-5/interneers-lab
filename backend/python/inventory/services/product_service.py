@@ -25,9 +25,27 @@ class ProductService:
         )
 
     @staticmethod
+    def list_products_by_category(category_id, skip=0, limit=10, sort_by="-updated_at"):
+        return ProductRepository.list_products_by_category(
+            category_id=category_id, skip=skip, limit=limit, sort_by=sort_by
+        )
+
+    @staticmethod
     def update_product(product_id, data):
         return ProductRepository.update_product(product_id, data)
 
     @staticmethod
     def delete_product(product_id):
         return ProductRepository.delete_product(product_id)
+
+    @staticmethod
+    def assign_product_to_category(product_id, category_id):
+        return ProductRepository.assign_product_to_category(product_id, category_id)
+
+    @staticmethod
+    def remove_product_from_category(product_id):
+        return ProductRepository.remove_product_from_category(product_id)
+
+    @staticmethod
+    def bulk_create_products_from_csv(rows):
+        return ProductRepository.bulk_create_products_from_csv(rows)
