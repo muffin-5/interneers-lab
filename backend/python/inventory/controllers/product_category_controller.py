@@ -1,6 +1,6 @@
 from dns import serial
 from rest_framework.decorators import api_view
-from rest_framework.response import status
+from rest_framework import status
 
 from inventory.serializers.product_category_serializer import ProductCategorySerializer
 from inventory.services.product_category_service import ProductCategoryService
