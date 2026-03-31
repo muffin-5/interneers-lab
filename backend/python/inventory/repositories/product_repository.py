@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from mongoengine import ValidationError
 from inventory.models.product_category import ProductCategory
 from ..models.product import Product
 
@@ -23,7 +24,10 @@ class ProductRepository:
 
     @staticmethod
     def get_product(product_id):
-        return Product.objects(id=product_id).first()
+        try:
+            return Product.objects(id=product_id).first()
+        except ValidationError:
+            return None
 
     @staticmethod
     def list_products(
@@ -53,7 +57,12 @@ class ProductRepository:
     @staticmethod
     def list_products_by_category(category_id, skip=0, limit=10, sort_by="-updated_at"):
         ProductRepository._validate_sort_by(sort_by)
-        category = ProductCategory.objects(id=category_id).first()
+
+        try:
+            category = ProductCategory.objects(id=category_id).first()
+        except ValidationError:
+            return None, 0
+
         if not category:
             return None, 0
 
@@ -64,7 +73,11 @@ class ProductRepository:
 
     @staticmethod
     def update_product(product_id, data):
-        product = Product.objects(id=product_id).first()
+        try:
+            product = Product.objects(id=product_id).first()
+        except ValidationError:
+            return None
+
         if not product:
             return None
 
@@ -77,7 +90,11 @@ class ProductRepository:
 
     @staticmethod
     def delete_product(product_id):
-        product = Product.objects(id=product_id).first()
+        try:
+            product = Product.objects(id=product_id).first()
+        except ValidationError:
+            return False
+
         if not product:
             return False
 
@@ -86,11 +103,17 @@ class ProductRepository:
 
     @staticmethod
     def assign_product_to_category(product_id, category_id):
-        product = Product.objects(id=product_id).first()
+        try:
+            product = Product.objects(id=product_id).first()
+        except ValidationError:
+            return None, "product_not_found"
         if not product:
             return None, "product_not_found"
 
-        category = ProductCategory.objects(id=category_id).first()
+        try:
+            category = ProductCategory.objects(id=category_id).first()
+        except ValidationError:
+            return None, "category_not_found"
         if not category:
             return None, "category_not_found"
 
@@ -101,14 +124,17 @@ class ProductRepository:
 
     @staticmethod
     def remove_product_from_category(product_id):
-        product = Product.objects(id=product_id).first()
+        try:
+            product = Product.objects(id=product_id).first()
+        except ValidationError:
+            return None, "product_not_found"
         if not product:
             return None, "product_not_found"
 
         product.category = None
         product.updated_at = datetime.utcnow()
         product.save()
-        return product
+        return product, None
 
     @staticmethod
     def bulk_create_products_from_csv(rows):
