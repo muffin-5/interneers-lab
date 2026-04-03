@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 from mongoengine import ValidationError
 from inventory.models.product_category import ProductCategory
 from ..models.product import Product
+from mongoengine.queryset.visitor import Q
 
 
 class ProductRepository:
@@ -33,18 +34,54 @@ class ProductRepository:
     def list_products(
         skip=0,
         limit=10,
-        category=None,
+        category_ids=None,
         brand=None,
         recent=False,
         sort_by="-updated_at",
+        min_price=None,
+        max_price=None,
+        search=None,
     ):
         ProductRepository._validate_sort_by(sort_by)
 
+        if min_price is not None and min_price < 0:
+            raise ValueError("min_price must be >= 0")
+        if max_price is not None and max_price < 0:
+            raise ValueError("max_price must be >= 0")
+        if min_price is not None and max_price is not None and min_price > max_price:
+            raise ValueError("min_price cannot be greater than max_price")
+
         query = Product.objects
-        if category:
-            query = query.filter(category=category)
+
+        if category_ids:
+            categories = []
+            for category_id in category_ids:
+                try:
+                    category = ProductCategory.objects(id=category_id).first()
+                except ValidationError:
+                    raise ValueError(f"Invalid category id: {category_id}")
+                if not category:
+                    raise ValueError(f"Category not found for id: {category_id}")
+                categories.append(category)
+
+            query = query.filter(category__in=categories)
+
         if brand:
-            query = query.filter(brand=brand)
+            query = query.filter(brand__iexact=brand)
+
+        if min_price is not None:
+            query = query.filter(price__gte=min_price)
+
+        if max_price is not None:
+            query = query.filter(price__lte=max_price)
+
+        if search:
+            search = search.strip()
+            if search:
+                query = query.filter(
+                    Q(name__icontains=search) | Q(description__icontains=search)
+                )
+
         if recent:
             time_threshold = datetime.utcnow() - timedelta(days=7)
             query = query.filter(updated_at__gte=time_threshold)

@@ -13,15 +13,26 @@ class ProductService:
 
     @staticmethod
     def list_products(
-        skip=0, limit=10, category=None, brand=None, recent=False, sort_by="-updated_at"
+        skip=0,
+        limit=10,
+        category_ids=None,
+        brand=None,
+        recent=False,
+        sort_by="-updated_at",
+        min_price=None,
+        max_price=None,
+        search=None,
     ):
         return ProductRepository.list_products(
             skip=skip,
             limit=limit,
-            category=category,
+            category_ids=category_ids,
             brand=brand,
             recent=recent,
             sort_by=sort_by,
+            min_price=min_price,
+            max_price=max_price,
+            search=search,
         )
 
     @staticmethod
