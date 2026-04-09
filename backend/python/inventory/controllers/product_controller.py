@@ -49,21 +49,38 @@ def create_product(request):
 
 @api_view(["GET"])
 def list_products(request):
-    # add pagination to list_products
+
     try:
         skip, limit, page = _parse_pagination(request)
-        category = request.GET.get("category")
+
+        raw_categories = request.GET.getlist("categories")
+        if len(raw_categories) == 1 and "," in raw_categories[0]:
+            category_ids = [
+                x.strip() for x in raw_categories[0].split(",") if x.strip()
+            ]
+        else:
+            category_ids = [x.strip() for x in raw_categories if x.strip()]
+
         brand = request.GET.get("brand")
         recent = request.GET.get("recent", "").lower() == "true"
         sort_by = request.GET.get("sort_by", "-updated_at")
+        search = request.GET.get("search")
+
+        min_price_raw = request.GET.get("min_price")
+        max_price_raw = request.GET.get("max_price")
+        min_price = float(min_price_raw) if min_price_raw is not None else None
+        max_price = float(max_price_raw) if max_price_raw is not None else None
 
         products, total_items = ProductService().list_products(
-            skip,
-            limit,
-            category,
-            brand,
-            recent,
-            sort_by,
+            skip=skip,
+            limit=limit,
+            category_ids=category_ids,
+            brand=brand,
+            recent=recent,
+            sort_by=sort_by,
+            min_price=min_price,
+            max_price=max_price,
+            search=search,
         )
 
         total_pages = (total_items + limit - 1) // limit

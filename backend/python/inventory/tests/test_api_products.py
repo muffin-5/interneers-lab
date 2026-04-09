@@ -121,6 +121,68 @@ class ProductCRUDAPITests(TestCase):
 
         self.assertEqual(response.status_code, 204)
 
+    # Test Rich Filters
+    def test_list_products_filter_by_multiple_categories(self):
+        """Test filtering products by multiple categories."""
+        category1 = create_test_category(title="Electronics")
+        category2 = create_test_category(title="Kitchen")
+
+        create_test_product(name="Laptop", category=category1)
+        create_test_product(name="Blender", category=category2)
+        create_test_product(name="Shirt")
+
+        response = self.client.get(
+            f"/api/products/?categories={category1.id},{category2.id}"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["status"], "success")
+        self.assertEqual(response.data["pagination"]["total_items"], 2)
+        names = {item["name"] for item in response.data["data"]}
+        self.assertEqual(names, {"Laptop", "Blender"})
+
+    def test_list_products_filter_by_price_range(self):
+        """Test filtering products by price range."""
+        create_test_product(name="Cheap", price=50.0)
+        create_test_product(name="Mid", price=200.0)
+        create_test_product(name="Expensive", price=1000.0)
+
+        response = self.client.get("/api/products/?min_price=100&max_price=500")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["status"], "success")
+        self.assertEqual(response.data["pagination"]["total_items"], 1)
+        self.assertEqual(response.data["data"][0]["name"], "Mid")
+
+    def test_list_products_search(self):
+        """Test searching products by name and description."""
+        create_test_product(name="Gaming Laptop", brand="Dell")
+        create_test_product(name="Office Chair", brand="Ikea")
+        create_test_product(name="Mouse", brand="Logitech")
+
+        response = self.client.get("/api/products/?search=laptop")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["status"], "success")
+        self.assertEqual(response.data["pagination"]["total_items"], 1)
+        self.assertEqual(response.data["data"][0]["name"], "Gaming Laptop")
+
+    def test_list_products_invalid_price_range_fails(self):
+        """Test filtering with invalid price range returns error."""
+        response = self.client.get("/api/products/?min_price=500&max_price=100")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data["status"], "error")
+        self.assertIn("min_price cannot be greater than max_price", str(response.data))
+
+    def test_list_products_invalid_category_fails(self):
+        """Test filtering with invalid category id format returns error."""
+        response = self.client.get("/api/products/?categories=invalid_id")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.data["status"], "error")
+        self.assertIn("Invalid category id", str(response.data))
+
 
 class ProductCategoryAssignmentAPITests(TestCase):
     """Test assigning and removing product categories."""

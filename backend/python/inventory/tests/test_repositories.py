@@ -71,6 +71,31 @@ class ProductRepositoryTests(TestCase):
         self.assertIsNone(result_product.category)
         self.assertIsNone(err)
 
+    def test_list_products_with_category_ids_filters_correctly(self):
+        """Test filtering products by multiple category IDs."""
+        category1 = create_test_category(title="Electronics")
+        category2 = create_test_category(title="Kitchen")
+        create_test_product(name="Laptop", category=category1)
+        create_test_product(name="Blender", category=category2)
+        create_test_product(name="Uncategorized")
+
+        products, total = ProductRepository.list_products(
+            category_ids=[str(category1.id), str(category2.id)]
+        )
+
+        self.assertEqual(total, 2)
+        self.assertEqual(len(list(products)), 2)
+
+    def test_list_products_invalid_category_id_raises_value_error(self):
+        """Test that invalid category ID raises error."""
+        with self.assertRaises(ValueError):
+            ProductRepository.list_products(category_ids=["invalid_id"])
+
+    def test_list_prodcuts_invalid_min_max_price_raises_value_error(self):
+        """Test that invalid min/max price raises error."""
+        with self.assertRaises(ValueError):
+            ProductRepository.list_products(min_price=100, max_price=10)
+
 
 class ProductCategoryRepositoryTests(TestCase):
     """Test ProductCategoryRepository layer logic."""

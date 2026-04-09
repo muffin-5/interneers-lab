@@ -38,6 +38,22 @@ class ProductServiceTests(TestCase):
         self.assertEqual(result.id, product.id)
         self.assertEqual(result.name, "Retrieve Me")
 
+    def test_list_prodcuts_with_rich_filters_success(self):
+        """Test listing products with various filters."""
+        category = create_test_category(title="Electronics")
+        create_test_product(name="Gaming Laptop", price=900.00, category=category)
+        create_test_product(name="Office Desk", price=200.00)
+
+        products, total = ProductService.list_products(
+            category_ids=[str(category.id)],
+            min_price=800,
+            max_price=1000,
+            search="gaming",
+        )
+
+        self.assertEqual(total, 1)
+        self.assertEqual(len(list(products)), 1)
+
 
 class ProductCategoryServiceTests(TestCase):
     """Test ProductCategoryService layer logic."""
