@@ -7,6 +7,11 @@ urlpatterns = [
     # Product APIs
     path("products/", product_controller.list_products, name="list_products"),
     path("products/create/", product_controller.create_product, name="create_product"),
+    path(
+        "products/bulk-upload-csv/",
+        product_controller.bulk_upload_products_csv,
+        name="bulk_upload_products_csv",
+    ),
     path("products/<str:pk>/", product_controller.get_product, name="get_product"),
     path(
         "products/<str:pk>/update/",
@@ -21,18 +26,13 @@ urlpatterns = [
     # Product Advanced APIs
     path(
         "products/<str:pk>/assign-category/",
-        product_controller.assing_product_category,
+        product_controller.assign_product_category,
         name="assign_product_category",
     ),
     path(
         "products/<str:pk>/remove-category/",
         product_controller.remove_product_category,
         name="remove_product_category",
-    ),
-    path(
-        "products/bulk-upload-csv/",
-        product_controller.bulk_upload_products_csv,
-        name="bulk_upload_products_csv",
     ),
     # Category CRUD APIs
     path(

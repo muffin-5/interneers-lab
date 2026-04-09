@@ -1,4 +1,5 @@
 from datetime import datetime
+from mongoengine import ValidationError
 from inventory.models.product import Product
 from inventory.models.product_category import ProductCategory
 
@@ -16,13 +17,19 @@ class ProductCategoryRepository:
 
     @staticmethod
     def get_category(category_id):
-        return ProductCategory.objects(id=category_id).first()
+        try:
+            return ProductCategory.objects(id=category_id).first()
+        except ValidationError:
+            return None
 
     @staticmethod
     def update_category(category_id, data):
-        category = ProductCategory.objects(id=category_id).first()
+        try:
+            category = ProductCategory.objects(id=category_id).first()
+        except ValidationError:
+            return None, "category_not_found"
         if not category:
-            return None
+            return None, "category_not_found"
 
         for key, value in data.items():
             setattr(category, key, value)
@@ -33,7 +40,10 @@ class ProductCategoryRepository:
 
     @staticmethod
     def delete_category(category_id):
-        category = ProductCategory.objects(id=category_id).first()
+        try:
+            category = ProductCategory.objects(id=category_id).first()
+        except ValidationError:
+            return False, "category_not_found"
         if not category:
             return False, "not_found"
 

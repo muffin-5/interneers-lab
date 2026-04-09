@@ -9,7 +9,7 @@ class Command(BaseCommand):
         updated = 0
         products = Product.objects.filter(
             __raw__={
-                "$or": [{"brand": {"exists": False}}, {"brand": ""}, {"brand": None}]
+                "$or": [{"brand": {"$exists": False}}, {"brand": ""}, {"brand": None}]
             }
         )
 

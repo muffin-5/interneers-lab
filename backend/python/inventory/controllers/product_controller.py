@@ -51,7 +51,7 @@ def create_product(request):
 def list_products(request):
     # add pagination to list_products
     try:
-        page, limit, skip = _parse_pagination(request)
+        skip, limit, page = _parse_pagination(request)
         category = request.GET.get("category")
         brand = request.GET.get("brand")
         recent = request.GET.get("recent", "").lower() == "true"
@@ -101,7 +101,7 @@ def list_products(request):
 @api_view(["GET"])
 def list_products_by_category(request, category_id):
     try:
-        page, limit, skip = _parse_pagination(request)
+        skip, limit, page = _parse_pagination(request)
         sort_by = request.GET.get("sort_by", "-updated_at")
 
         products, total_items = ProductService().list_products_by_category(
@@ -193,7 +193,7 @@ def delete_product(request, pk):
 
 
 @api_view(["POST"])
-def assing_product_category(request, pk):
+def assign_product_category(request, pk):
     category_id = request.data.get("category_id")
     if not category_id:
         return error_response(
@@ -216,7 +216,7 @@ def assing_product_category(request, pk):
     return success_response(ProductSerializer(product).data)
 
 
-@api_view(["POST"])
+@api_view(["DELETE"])
 def remove_product_category(request, pk):
     product, error = ProductService().remove_product_from_category(pk)
     if error == "product_not_found":

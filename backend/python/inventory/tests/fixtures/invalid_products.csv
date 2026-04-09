@@ -1,0 +1,4 @@
+name,description,price,brand,quantity,category
+Laptop,Gaming laptop,invalid_price,Dell,5,
+Mouse,Wireless mouse,25.50,,20,
+Keyboard,Mechanical keyboard,75.00,Corsair,-5,
