@@ -81,14 +81,14 @@ def list_products(request):
                     "has_previous": page > 1,
                 },
                 "data": serialized_products,
-            }
+            },
             status=status.HTTP_200_OK,
         )
     except ValueError as e:
         return error_response(
             "Invalid query parameter",
             str(e),
-            status_code=status.HTTP_400_BAD_REQUEST,    
+            status_code=status.HTTP_400_BAD_REQUEST,
         )
     except Exception as e:
         return error_response(
@@ -96,6 +96,7 @@ def list_products(request):
             str(e),
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
+
 
 @api_view(["GET"])
 def list_products_by_category(request, category_id):
@@ -135,7 +136,7 @@ def list_products_by_category(request, category_id):
         return error_response(
             "Invalid query parameter",
             str(e),
-            status_code=status.HTTP_400_BAD_REQUEST,    
+            status_code=status.HTTP_400_BAD_REQUEST,
         )
     except Exception as e:
         return error_response(
@@ -143,6 +144,7 @@ def list_products_by_category(request, category_id):
             str(e),
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
+
 
 @api_view(["GET"])
 def get_product(request, pk):
@@ -189,6 +191,7 @@ def delete_product(request, pk):
 
     return success_response(None, status.HTTP_204_NO_CONTENT)
 
+
 @api_view(["POST"])
 def assing_product_category(request, pk):
     category_id = request.data.get("category_id")
@@ -197,7 +200,7 @@ def assing_product_category(request, pk):
             "category_id is required",
             status_code=status.HTTP_400_BAD_REQUEST,
         )
-    
+
     product, error = ProductService().assign_product_to_category(pk, category_id)
     if error == "product_not_found":
         return error_response(
@@ -212,6 +215,7 @@ def assing_product_category(request, pk):
 
     return success_response(ProductSerializer(product).data)
 
+
 @api_view(["POST"])
 def remove_product_category(request, pk):
     product, error = ProductService().remove_product_from_category(pk)
@@ -223,6 +227,7 @@ def remove_product_category(request, pk):
 
     return success_response(ProductSerializer(product).data)
 
+
 @api_view(["POST"])
 @parser_classes([MultiPartParser, FormParser])
 def bulk_upload_products_csv(request):
@@ -232,19 +237,31 @@ def bulk_upload_products_csv(request):
             "CSV file is required under 'file'",
             status_code=status.HTTP_400_BAD_REQUEST,
         )
-    
+
     try:
         decoded = file_obj.read().decode("utf-8")
         reader = csv.DictReader(io.StringIO(decoded))
-        required_headers = {"name", "description", "price", "brand", "quantity", "category"}
+        required_headers = {
+            "name",
+            "description",
+            "price",
+            "brand",
+            "quantity",
+            "category",
+        }
 
-        if not reader.fieldnames or not required_headers.issubset(set(reader.fieldnames)):
+        if not reader.fieldnames or not required_headers.issubset(
+            set(reader.fieldnames)
+        ):
             return error_response(
                 "Invalid CSV headers",
-                {"required": sorted(required_headers), "received": reader.filenames or []},
+                {
+                    "required": sorted(required_headers),
+                    "received": reader.fieldnames or [],
+                },
                 status_code=status.HTTP_400_BAD_REQUEST,
             )
-        
+
         rows = list(reader)
         result = ProductService().bulk_create_products_from_csv(rows)
 
@@ -254,7 +271,7 @@ def bulk_upload_products_csv(request):
             else status.HTTP_207_MULTI_STATUS
         )
         return success_response(result, response_status)
-    
+
     except Exception as exc:
         return error_response(
             "Failed to process CSV file",
