@@ -10,8 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 import mongoengine
 from pathlib import Path
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -39,13 +41,25 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
-    "inventory",
+    "inventory.apps.InventoryConfig",
 ]
 
-# Use the full URI string to connect, including the credentials and database name
-mongoengine.connect(
-    host="mongodb://root:example@localhost:27019/inventory_db?authSource=admin"
+# Load environment variables from .env file
+load_dotenv()
+
+MONGO_USER = os.getenv("MONGO_USER", "root")
+MONGO_PASS = os.getenv("MONGO_PASS", "example")
+MONGO_PORT = os.getenv("MONGO_PORT", "27019")
+MONGO_HOST = os.getenv("MONGO_HOST", "localhost")
+MONGO_DB = os.getenv("MONGO_DB", "inventory_db")
+
+MONGO_URI = (
+    f"mongodb://{MONGO_USER}:{MONGO_PASS}@{MONGO_HOST}:{MONGO_PORT}/"
+    f"{MONGO_DB}?authSource=admin"
 )
+
+# MongoEngine is the connection used by Document models.
+mongoengine.connect(host=MONGO_URI)
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -87,30 +101,6 @@ DATABASES = {
         "NAME": BASE_DIR / "db.sqlite3",
     }
 }
-
-# Database
-# https://docs.djangoproject.com/en/6.0/ref/settings/#databases
-
-from dotenv import load_dotenv
-import os
-from pymongo import MongoClient
-
-# Load environment variables from .env file
-load_dotenv()
-
-MONGO_USER = os.getenv("MONGO_USER", "root")
-MONGO_PASS = os.getenv("MONGO_PASS", "example")
-MONGO_PORT = os.getenv("MONGO_PORT", "27019")
-MONGO_HOST = os.getenv("MONGO_HOST", "localhost")
-
-# MongoDB Client
-client = MongoClient(
-    f"mongodb://{MONGO_USER}:{MONGO_PASS}@{MONGO_HOST}:{MONGO_PORT}/?authSource=admin"
-)
-
-# Django still requires DATABASES variable
-DATABASES = {}
-
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators

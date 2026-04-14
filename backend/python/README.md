@@ -1,86 +1,31 @@
-# Week 3 – Backend Architecture & MongoDB Integration
+## Week 4 Additions
 
-## Overview
+### ProductCategory
+- CRUD APIs for categories with fields: `title`, `description`
+- API to fetch products by category:
+  - `GET /api/categories/<category_id>/products/`
 
-This week focuses on refactoring the backend into a layered architecture and introducing persistent storage using MongoDB.
+### Beyond CRUD
+- Assign category to product:
+  - `POST /api/products/<product_id>/assign-category/`
+  - body: `{ "category_id": "<id>" }`
+- Remove category from product:
+  - `DELETE /api/products/<product_id>/remove-category/`
 
----
+### Advanced Validation
+- `brand` is now mandatory for product create/update.
+- Legacy products can be backfilled with:
+  - `python manage.py backfill_product_brand`
 
-## Architecture
+### Bulk CSV Upload
+- Endpoint: `POST /api/products/bulk-upload-csv/`
+- multipart key: `file`
+- Required CSV headers:
+  - `name,description,price,brand,quantity,category`
+- Returns created count + failed row details.
 
-The application now follows a clean layered structure:
-
-* **Controller Layer** – Handles HTTP requests/responses
-* **Service Layer** – Contains business logic
-* **Repository Layer** – Handles database operations
-* **Model Layer** – MongoDB schema using MongoEngine
-
----
-
-## Features Implemented
-
-### Core Features
-
-* Refactored from in-memory storage to MongoDB
-* Introduced Service and Repository layers
-* Implemented Product CRUD APIs with persistence
-
-### Advanced Features
-
-* **Pagination (DB-level)** using skip & limit
-* **Filtering** by category and brand
-* **Sorting** (e.g., by price, updated_at)
-* **Audit Fields**
-
-  * `created_at`
-  * `updated_at`
-* **Recent Products Filter**
-
-  * Fetch products updated in the last 24 hours
-
----
-
-## API Examples
-
-### Create Product
-
-`POST /api/products/create/`
-
-### List Products
-
-`GET /api/products/?page=1&limit=10`
-
-### Filter Products
-
-`GET /api/products/?category=Electronics&brand=Apple`
-
-### Sort Products
-
-`GET /api/products/?sort_by=-price`
-
-### Recent Products
-
-`GET /api/products/?recent=true`
-
----
-
-## Key Improvements from Week 2
-
-* Replaced in-memory storage with persistent database
-* Introduced scalable architecture
-* Optimized API performance with DB-level queries
-
----
-
-## Tech Stack
-
-* Django REST Framework
-* MongoDB
-* MongoEngine
-
----
-
-## Notes
-
-* `updated_at` is updated on every product modification
-* Pagination is handled at database level for efficiency
+### Upskilling Mapping
+- Relations: Product ↔ ProductCategory (reference model)
+- Advanced API patterns: category nested fetch + filtering/sorting/pagination
+- Beyond CRUD: assign/remove category + bulk CSV ingestion
+- Validation/error handling: stronger serializer/repository validation and structured errors
