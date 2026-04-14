@@ -145,3 +145,32 @@ class BackfillProductCategoryCommandTests(TestCase):
         self.assertEqual(uncategorized.count(), 1)
         self.assertIsNotNone(product.category)
         self.assertEqual(product.category.title, "Uncategorized")
+
+
+class SeedIntegrationDataCommandTests(TestCase):
+    def setUp(self):
+        clean_test_db()
+
+    def test_seed_integration_data_creates_categories_and_products(self):
+        out = StringIO()
+        call_command("seed_integration_data", stdout=out)
+
+        self.assertTrue(ProductCategory.objects(title="Electronics").first())
+        self.assertTrue(ProductCategory.objects(title="Home & Kitchen").first())
+        self.assertTrue(ProductCategory.objects(title="Accessories").first())
+
+        self.assertTrue(Product.objects(name="Gaming Laptop", brand="Dell").first())
+        self.assertTrue(
+            Product.objects(name="Wireless Mouse", brand="Logitech").first()
+        )
+        self.assertTrue(Product.objects(name="Blender", brand="Philips").first())
+
+    def test_seed_integration_data_is_idempotent(self):
+        call_command("seed_integration_data")
+        categories_count_after_first = ProductCategory.objects.count()
+        products_count_after_first = Product.objects.count()
+
+        call_command("seed_integration_data")
+
+        self.assertEqual(ProductCategory.objects.count(), categories_count_after_first)
+        self.assertEqual(Product.objects.count(), products_count_after_first)
