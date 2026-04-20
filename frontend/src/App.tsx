@@ -26,6 +26,7 @@ function App() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const productCount = products.length;
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -70,6 +71,11 @@ function App() {
         aria-labelledby="product-section-title"
       >
         <h2 id="product-section-title">Product Information</h2>
+        <p className="section-summary">
+          {loading
+            ? "Loading the full product list from the backend..."
+            : `${productCount} product${productCount === 1 ? "" : "s"} loaded from the API.`}
+        </p>
 
         {loading && (
           <div className="loading-state">
@@ -91,40 +97,62 @@ function App() {
           </div>
         )}
 
-        {!loading && !error && products.length === 0 && (
+        {!loading && !error && productCount === 0 && (
           <div className="empty-state">
             <p>No products found.</p>
           </div>
         )}
 
-        {!loading &&
-          !error &&
-          products.map((product) => (
-            <article
-              className="product-tile"
-              key={product.id}
-              data-product-id={product.id}
-            >
-              <header className="product-tile-header">
-                <h3>{product.name}</h3>
-                <p className="product-brand">Brand: {product.brand}</p>
-              </header>
+        {!loading && !error && productCount > 0 && (
+          <div className="product-grid">
+            {products.map((product, index) => (
+              <article
+                className="product-tile product-tile--dynamic"
+                key={product.id}
+                data-product-id={product.id}
+                style={{ animationDelay: `${index * 90}ms` }}
+              >
+                <header className="product-tile-header">
+                  <div>
+                    <p className="tile-kicker">Product #{index + 1}</p>
+                    <h3>{product.name}</h3>
+                  </div>
+                  <p className="product-brand">Brand: {product.brand}</p>
+                </header>
 
-              <p className="product-description">
-                {product.description || "No description available."}
-              </p>
+                <p className="product-description">
+                  {product.description || "No description available."}
+                </p>
 
-              <ul className="product-details">
-                <li>Price: ${product.price.toFixed(2)}</li>
-                <li>Quantity: {product.quantity}</li>
-                <li>Category: {product.category_title || "Unassigned"}</li>
-              </ul>
+                <dl className="product-details product-details--definition">
+                  <div>
+                    <dt>Price</dt>
+                    <dd>${product.price.toFixed(2)}</dd>
+                  </div>
+                  <div>
+                    <dt>Quantity</dt>
+                    <dd>{product.quantity}</dd>
+                  </div>
+                  <div>
+                    <dt>Category</dt>
+                    <dd>{product.category_title || "Unassigned"}</dd>
+                  </div>
+                  <div>
+                    <dt>Product ID</dt>
+                    <dd>{product.id}</dd>
+                  </div>
+                </dl>
 
-              <footer className="product-tile-footer">
-                <p>Product ID: {product.id}</p>
-              </footer>
-            </article>
-          ))}
+                <footer className="product-tile-footer">
+                  <p>
+                    Live API data rendered as HTML article, header, description,
+                    definition list, and footer.
+                  </p>
+                </footer>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     </main>
   );
